@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+  <a href="{% url 'study-list' %}">Studies</a> / New Study Intake
+{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <div>
+      <h1>Create study</h1>
+      <p class="subtle">Register a new sponsor study before ingesting source artifacts.</p>
+    </div>
+  </div>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary" type="submit">Save study</button>
+    </form>
+  </div>
+{% endblock %}

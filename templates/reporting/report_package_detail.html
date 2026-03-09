@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+  <a href="{% url 'study-list' %}">Studies</a> /
+  <a href="{% url 'study-detail' study_id=report_package.study.id %}" class="mono">{{ report_package.study.external_id }}</a> /
+  Report Package
+{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <div>
+      <h1>Report Package</h1>
+      <p class="subtle">{{ report_package.study.external_id }} - {{ report_package.study.title }}</p>
+    </div>
+    <span class="badge status-{{ report_package.status }}">{{ report_package.get_status_display }}</span>
+  </div>
+
+  <div class="card">
+    <h2>Workflow actions</h2>
+    <p class="subtle">Template {{ report_package.template_version.name }} v{{ report_package.template_version.version }} | Open high/blocker findings: {{ open_blockers }}</p>
+    <div class="actions">
+    <form method="post" action="{% url 'report-package-run-qa' report_package_id=report_package.id %}">
+      {% csrf_token %}
+      <button class="btn" type="submit">Run QA checks</button>
+    </form>
+    <form method="post" action="{% url 'report-package-approve' report_package_id=report_package.id %}">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit" {% if open_blockers > 0 %}disabled{% endif %}>Approve package</button>
+    </form>
+    <form method="post" action="{% url 'report-package-export' report_package_id=report_package.id %}">
+      {% csrf_token %}
+      <button class="btn" type="submit" {% if report_package.status != 'approved' %}disabled{% endif %}>Export DOCX</button>
+    </form>
+    </div>
+    {% if report_package.exported_file %}
+      <p><a href="{{ report_package.exported_file.url }}">Download latest export</a></p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Sections</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for section in sections %}
+          <tr id="section-{{ section.id }}">
+            {% include "reporting/partials/section_row.html" with section=section %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>QA Findings</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Title</th>
+          <th>Section</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for finding in findings %}
+          <tr>
+            <td><span class="badge status-{{ finding.severity }}">{{ finding.get_severity_display }}</span></td>
+            <td><span class="badge status-{{ finding.status }}">{{ finding.get_status_display }}</span></td>
+            <td>{{ finding.title }}</td>
+            <td>{{ finding.report_section.title|default:"-" }}</td>
+            <td>
+              {% if finding.status == 'open' or finding.status == 'in_progress' %}
+                <form method="post" action="{% url 'qa-finding-resolve' finding_id=finding.id %}">
+                  {% csrf_token %}
+                  <button class="btn" type="submit">Resolve</button>
+                </form>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No QA findings yet. Run checks to populate this list.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div
+    id="section-pane"
+    class="card"
+    {% if default_section %}
+    hx-get="{% url 'report-section-pane' section_id=default_section.id %}"
+    hx-trigger="load"
+    hx-swap="innerHTML"
+    {% endif %}
+  >
+    {% if not default_section %}
+      <h2>Section content</h2>
+      <p>No sections available.</p>
+    {% else %}
+      Loading section content...
+    {% endif %}
+  </div>
+{% endblock %}

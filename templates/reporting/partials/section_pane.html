@@ -1,0 +1,36 @@
+<h2>Section content</h2>
+<p><strong>Section:</strong> {{ section.title }}</p>
+<p><strong>Status:</strong> <span class="badge status-{{ section.status }}">{{ section.get_status_display }}</span></p>
+
+<div class="card">
+  <h3>Generated output</h3>
+  {% if section.content_markdown %}
+    <div class="subtle" style="color: var(--text-0);">{{ rendered_content }}</div>
+  {% else %}
+    <p>No generated content yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Citations</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Artifact</th>
+        <th>Locator</th>
+        <th>Excerpt</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for citation in citations %}
+        <tr>
+          <td>{{ citation.artifact.filename }}</td>
+          <td>{{ citation.source_locator }}</td>
+          <td>{{ citation.excerpt|default:"-" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No citations available yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

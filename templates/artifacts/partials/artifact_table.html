@@ -1,0 +1,27 @@
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Uploaded</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for artifact in artifacts %}
+      <tr>
+        <td class="mono">{{ artifact.filename }}</td>
+        <td>{{ artifact.get_artifact_type_display }}</td>
+        <td>
+          <span class="badge status-{{ artifact.parse_status }}">{{ artifact.get_parse_status_display }}</span>
+          {% if artifact.parse_error %}
+            <div class="subtle" style="margin-top: 0.3rem;">{{ artifact.parse_error }}</div>
+          {% endif %}
+        </td>
+        <td>{{ artifact.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No artifacts uploaded.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

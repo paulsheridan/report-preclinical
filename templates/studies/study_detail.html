@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block breadcrumb %}
+  <a href="{% url 'study-list' %}">Studies</a> / <span class="mono">{{ study.external_id }}</span>
+{% endblock %}
+
+{% block content %}
+  <div class="title-row">
+    <div>
+      <h1>{{ study.external_id }} - {{ study.title }}</h1>
+      <p class="subtle">Manage artifacts and report packages for this study record.</p>
+    </div>
+    <span class="badge status-{{ study.status }}">{{ study.get_status_display }}</span>
+  </div>
+
+  <div class="card">
+    <h2>Study details</h2>
+    <div class="meta-grid">
+      <div class="meta-item"><strong>Type</strong>{{ study.study_type }}</div>
+      <div class="meta-item"><strong>Sponsor</strong>{{ study.sponsor_name|default:"-" }}</div>
+      <div class="meta-item"><strong>Protocol version</strong>{{ study.protocol_version|default:"-" }}</div>
+      <div class="meta-item"><strong>Due date</strong>{{ study.due_date|default:"-" }}</div>
+    </div>
+  </div>
+
+  <div id="artifact-list" class="card" hx-get="{% url 'artifact-status-fragment' study_id=study.id %}" hx-trigger="load, every 7s" hx-swap="innerHTML">
+    Loading artifacts...
+  </div>
+
+  <div class="card">
+    <div class="title-row">
+      <h2>Report packages</h2>
+      <form method="post" action="{% url 'report-package-create' study_id=study.id %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Create report package</button>
+      </form>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Open</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for package in report_packages %}
+          <tr>
+            <td>{{ package.created_at|date:"Y-m-d H:i" }}</td>
+            <td><span class="badge status-{{ package.status }}">{{ package.get_status_display }}</span></td>
+            <td><a href="{% url 'report-package-detail' report_package_id=package.id %}">View</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No report packages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

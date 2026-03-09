@@ -1,0 +1,31 @@
+<td>{{ section.title }}</td>
+<td><span class="badge status-{{ section.status }}">{{ section.get_status_display }}</span></td>
+<td class="actions">
+  <form
+    method="post"
+    action="{% url 'report-section-generate' section_id=section.id %}"
+    hx-post="{% url 'report-section-generate' section_id=section.id %}"
+    hx-target="#section-{{ section.id }}"
+    hx-swap="innerHTML"
+    style="display:inline"
+  >
+    {% csrf_token %}
+    <button class="btn" type="submit">Generate Draft</button>
+  </form>
+  <button
+    class="btn"
+    hx-get="{% url 'report-section-fragment' section_id=section.id %}"
+    hx-target="#section-{{ section.id }}"
+    hx-swap="innerHTML"
+  >
+    Refresh
+  </button>
+  <button
+    class="btn"
+    hx-get="{% url 'report-section-pane' section_id=section.id %}"
+    hx-target="#section-pane"
+    hx-swap="innerHTML"
+  >
+    View Output
+  </button>
+</td>

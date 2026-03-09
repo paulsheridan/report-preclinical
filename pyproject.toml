@@ -1,0 +1,17 @@
+[project]
+name = "reportforge-preclinical"
+version = "0.1.0"
+description = "ReportForge Preclinical v1"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.1,<6.0",
+    "celery>=5.4,<6.0",
+    "redis>=5.0,<6.0",
+    "markdown>=3.7,<4.0",
+    "python-docx>=1.1,<2.0",
+    "openai>=1.54,<2.0",
+]
+
+[tool.ruff]
+line-length = 100

@@ -1,0 +1,19 @@
+<div class="title-row">
+  <h2>Artifacts</h2>
+  <span class="subtle">Ingestion refreshes automatically every 7 seconds.</span>
+</div>
+
+<form
+  method="post"
+  enctype="multipart/form-data"
+  action="{% url 'artifact-upload' study_id=study.id %}"
+  hx-post="{% url 'artifact-upload' study_id=study.id %}"
+  hx-target="#artifact-list"
+  hx-swap="innerHTML"
+>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit">Upload</button>
+</form>
+
+{% include "artifacts/partials/artifact_table.html" %}
